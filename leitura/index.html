@@ -1,0 +1,660 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Весёлая азбука">
+<style>*{box-sizing:border-box}html,body{margin:0}:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}[hidden]{display:none!important}
+.home-link{display:inline-flex;align-items:center;min-height:44px;margin-bottom:6px;padding:6px 16px;border:2px solid #1d3f8f;border-radius:999px;background:#fff;color:#1d3f8f;font-family:"Nunito",system-ui,sans-serif;font-weight:900;font-size:1.05rem;text-decoration:none;-webkit-tap-highlight-color:transparent}</style>
+<title>Весёлая азбука</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Neucha&family=Nunito:wght@600;800;900&display=swap">
+<style>
+/* VOICE children, a school game
+   IDEA a page of a Russian first-grade notebook (тетрадь в клетку) with the букварь colour code: vowels red, consonants blue
+   PICTURE the big picture card of each task (emoji object) with letter tiles and syllable slots under it
+   COLOUR paper white with blue grid, ink blue, margin red, sun yellow for stars
+   TYPE Neucha (handwritten) for titles + Nunito for letters and buttons
+   LAYOUT same as «Весёлый счёт»: menu of game cards; one big card per task, answers below; stacks on narrow screens */
+:root {
+  --paper: #fbfcff;
+  --grid: #d6e2f5;
+  --margin: #e8807a;
+  --ink: #1d3f8f;
+  --ink-soft: #5a6f9e;
+  --good: #1f9a55;
+  --good-bg: #dff5e7;
+  --bad: #d23a33;
+  --bad-bg: #fde4e2;
+  --sun: #f5b400;
+  --card: #ffffff;
+  --btn: #eaf0fb;
+  --vowel: #d8342c;
+  --cons: #2160c9;
+  --hand: "Neucha", "Comic Sans MS", cursive;
+  --body: "Nunito", "Trebuchet MS", system-ui, sans-serif;
+  color-scheme: light;
+}
+* { box-sizing: border-box; min-width: 0; }
+html, body { height: 100%; }
+body {
+  background-color: var(--paper);
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 28px 28px;
+  color: var(--ink);
+  font-family: var(--body);
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none; user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: manipulation;
+  overflow-x: hidden;
+}
+body::after {
+  content: ""; position: fixed; top: 0; bottom: 0;
+  left: max(28px, calc(env(safe-area-inset-left, 0px) + 12px));
+  width: 2px; background: var(--margin); opacity: .55; pointer-events: none;
+}
+.app {
+  min-height: 100%;
+  max-width: 880px; margin: 0 auto;
+  padding-left: max(40px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 20px 28px;
+  display: flex; flex-direction: column; gap: 18px;
+}
+h1, h2 { font-family: var(--hand); font-weight: 400; margin: 0; text-wrap: balance; }
+h1 { font-size: clamp(2.6rem, 7vw, 4rem); line-height: 1; }
+h2 { font-size: clamp(1.8rem, 4.5vw, 2.6rem); line-height: 1.1; }
+button { font: inherit; color: inherit; cursor: pointer; border: 0; touch-action: manipulation; }
+button:focus-visible { outline: 4px solid var(--sun); outline-offset: 3px; }
+.v { color: var(--vowel); }
+.c { color: var(--cons); }
+
+/* ---------- menu ---------- */
+.top { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.sub { font-size: 1.25rem; color: var(--ink-soft); margin: 6px 0 0; font-weight: 600; }
+.levels { display: inline-flex; background: var(--card); border: 2px solid var(--ink); border-radius: 999px; padding: 4px; gap: 4px; }
+.levels button { padding: 12px 22px; border-radius: 999px; font-weight: 900; font-size: 1.2rem; background: transparent; min-height: 52px; }
+.levels button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+.games { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 16px; }
+.game {
+  background: var(--card); border: 2px solid var(--ink); border-radius: 22px;
+  padding: 18px 18px 16px; text-align: left; display: flex; flex-direction: column; gap: 6px;
+  box-shadow: 0 5px 0 var(--ink); transition: transform .08s, box-shadow .08s; min-height: 150px;
+}
+.game:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--ink); }
+.game .pic { font-weight: 900; font-size: 2.3rem; line-height: 1.1; min-height: 3rem; display: flex; align-items: center; gap: 4px; }
+.game .name { font-weight: 900; font-size: 1.45rem; }
+.game .desc { color: var(--ink-soft); font-weight: 600; font-size: 1.05rem; }
+.game .best { margin-top: auto; color: var(--sun); font-weight: 900; font-size: 1.05rem; min-height: 1.4em; }
+.game.mix { background: var(--ink); color: #fff; }
+.game.mix .desc { color: #c9d6f3; }
+.game.mix .v { color: #ff8f88; }
+.game.mix .c { color: #9cc0ff; }
+.legend { color: var(--ink-soft); font-weight: 600; font-size: 1.05rem; margin: 0; }
+
+/* ---------- play ---------- */
+.bar { display: flex; align-items: center; gap: 12px; }
+.icon-btn { background: var(--card); border: 2px solid var(--ink); border-radius: 16px; min-width: 60px; min-height: 60px; font-size: 1.6rem; font-weight: 900; display: grid; place-items: center; padding: 0 14px; }
+.progress { flex: 1; display: flex; gap: 6px; }
+.progress i { flex: 1; height: 14px; border-radius: 7px; background: var(--card); border: 2px solid var(--grid); }
+.progress i.ok { background: var(--sun); border-color: var(--sun); }
+.progress i.miss { background: var(--grid); border-color: var(--ink-soft); }
+.progress i.now { border-color: var(--ink); }
+.card {
+  background: var(--card); border: 2px solid var(--ink); border-radius: 26px;
+  padding: clamp(16px, 3vw, 28px); display: flex; flex-direction: column; align-items: center; gap: 18px;
+  flex: 1; justify-content: center;
+}
+.question { font-family: var(--hand); font-size: clamp(1.9rem, 5vw, 2.8rem); text-align: center; line-height: 1.15; }
+.stage { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 16px; width: 100%; }
+.picture { font-size: clamp(5rem, 15vw, 7.5rem); line-height: 1; width: 1.5em; height: 1.5em; display: grid; place-items: center; background: var(--btn); border-radius: 50%; border: 3px solid var(--grid); }
+.letter-big { font-weight: 900; font-size: clamp(6rem, 20vw, 9rem); line-height: 1; }
+.word { font-weight: 900; font-size: clamp(2.6rem, 9vw, 4.4rem); letter-spacing: .06em; white-space: nowrap; }
+.word .gap { display: inline-block; min-width: .8em; border-bottom: 6px solid var(--ink); color: var(--ink-soft); text-align: center; }
+.sentence { font-weight: 800; font-size: clamp(1.7rem, 5vw, 2.5rem); line-height: 1.35; text-align: center; max-width: 24ch; text-wrap: balance; }
+
+.answers { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; width: 100%; max-width: 700px; }
+.answers.two { grid-template-columns: repeat(2, 1fr); max-width: 560px; }
+.answers.three { grid-template-columns: repeat(3, 1fr); max-width: 560px; }
+.ans {
+  background: var(--btn); border: 3px solid var(--ink); border-radius: 22px;
+  min-height: 96px; font-weight: 900; font-size: clamp(2.2rem, 6vw, 3.2rem);
+  box-shadow: 0 5px 0 var(--ink); transition: transform .08s, box-shadow .08s, background .15s;
+  display: grid; place-items: center; padding: 8px; line-height: 1.1;
+}
+.ans.emoji { font-size: clamp(3.4rem, 9vw, 5rem); min-height: 112px; }
+.ans.label { font-size: clamp(1.4rem, 4vw, 1.9rem); }
+.ans:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--ink); }
+.ans.right { background: var(--good-bg); border-color: var(--good); color: var(--good); box-shadow: 0 5px 0 var(--good); }
+.ans.wrong { background: var(--bad-bg); border-color: var(--bad); color: var(--bad); box-shadow: 0 5px 0 var(--bad); animation: shake .4s; }
+.ans:disabled { cursor: default; }
+@keyframes shake { 20%,60% { transform: translateX(-8px) } 40%,80% { transform: translateX(8px) } }
+
+/* build a word: slots + tiles */
+.slots { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+.slot { min-width: clamp(54px, 10vw, 74px); height: clamp(64px, 12vw, 86px); padding: 0 6px; border: 3px dashed var(--ink-soft); border-radius: 16px; display: grid; place-items: center; font-weight: 900; font-size: clamp(2.2rem, 6vw, 3rem); }
+.slot.syl { min-width: clamp(90px, 18vw, 130px); }
+.slot.filled { border-style: solid; border-color: var(--ink); background: var(--card); animation: pop .35s ease-out; }
+.slot.next { border-color: var(--sun); background: #fff8df; }
+.tiles { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; max-width: 720px; }
+.tile {
+  min-width: clamp(64px, 11vw, 84px); min-height: clamp(70px, 12vw, 90px); padding: 0 12px;
+  background: var(--btn); border: 3px solid var(--ink); border-radius: 18px; box-shadow: 0 5px 0 var(--ink);
+  font-weight: 900; font-size: clamp(2.2rem, 6vw, 3rem); display: grid; place-items: center;
+  transition: transform .08s, box-shadow .08s, opacity .2s;
+}
+.tile:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--ink); }
+.tile.used { opacity: 0; pointer-events: none; }
+.tile.wrong { background: var(--bad-bg); border-color: var(--bad); color: var(--bad); box-shadow: 0 5px 0 var(--bad); animation: shake .4s; }
+.tile.hint { animation: hint 1s ease-in-out infinite; border-color: var(--sun); box-shadow: 0 5px 0 var(--sun); }
+.tile.vfound { background: #fde9e7; border-color: var(--vowel); color: var(--vowel); box-shadow: 0 5px 0 var(--vowel); pointer-events: none; }
+.tile.cshow { color: var(--cons); }
+@keyframes hint { 50% { transform: translateY(-6px) } }
+
+.feedback { min-height: 3.2rem; font-family: var(--hand); font-size: clamp(1.8rem, 4.5vw, 2.4rem); text-align: center; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; justify-content: center; }
+.feedback.good { color: var(--good); }
+.feedback.bad { color: var(--bad); }
+.next { background: var(--ink); color: #fff; border-radius: 18px; padding: 12px 26px; font-weight: 900; font-size: 1.4rem; min-height: 60px; font-family: var(--body); }
+.pop { animation: pop .45s ease-out; }
+@keyframes pop { 0% { transform: scale(.6); opacity: 0 } 70% { transform: scale(1.15) } 100% { transform: scale(1); opacity: 1 } }
+
+/* ---------- end ---------- */
+.end { align-items: center; text-align: center; }
+.stars { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; font-size: clamp(2rem, 6vw, 3rem); }
+.stars .off { filter: grayscale(1); opacity: .3; }
+.stars span { animation: pop .4s backwards; }
+.end-actions { display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; }
+.end-actions .ghost { background: var(--card); color: var(--ink); border: 2px solid var(--ink); }
+
+@media (max-width: 560px) {
+  .answers { grid-template-columns: repeat(2, 1fr); }
+  .answers.three { grid-template-columns: repeat(3, 1fr); }
+}
+@media (orientation: landscape) and (max-height: 820px) {
+  .app { gap: 12px; padding-block: 12px 16px; }
+  .card { gap: 12px; }
+  .ans { min-height: 84px; }
+  .picture { font-size: clamp(4rem, 11vh, 6rem); }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+</style>
+</head>
+<body>
+
+<div class="app" id="app"></div>
+
+<script>
+(() => {
+  const ROUND = 10;
+  const app = document.getElementById('app');
+  const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+  const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+  const shuffle = arr => { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const plural = (n, one, few, many) => { const m10 = n % 10, m100 = n % 100; if (m10 === 1 && m100 !== 11) return one; if (m10 >= 2 && m10 <= 4 && (m100 < 10 || m100 >= 20)) return few; return many; };
+
+  const store = {
+    get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } },
+    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
+  };
+  const state = { level: store.get('va-level') === 2 ? 2 : 1, mode: null, q: 0, results: [], cur: null, tries: 0, locked: false, recent: [] };
+
+  // ---------- sound & speech ----------
+  let ac = null;
+  function tone(freqs, dur = .12) {
+    try {
+      ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+      if (ac.state === 'suspended') ac.resume();
+      freqs.forEach((f, i) => {
+        const o = ac.createOscillator(), g = ac.createGain();
+        o.type = 'sine'; o.frequency.value = f;
+        const t = ac.currentTime + i * dur;
+        g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.18, t + .02); g.gain.exponentialRampToValueAtTime(.0001, t + dur * 1.6);
+        o.connect(g).connect(ac.destination); o.start(t); o.stop(t + dur * 1.8);
+      });
+    } catch {}
+  }
+  const soundOk = () => tone([660, 880, 1175]);
+  const soundTap = () => tone([740], .07);
+  const soundBad = () => tone([300, 220], .16);
+  function say(text) {
+    try {
+      if (!text || !('speechSynthesis' in window)) return;
+      speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = 'ru-RU'; u.rate = .85;
+      const v = speechSynthesis.getVoices().find(v => v.lang && v.lang.toLowerCase().startsWith('ru'));
+      if (v) u.voice = v;
+      speechSynthesis.speak(u);
+    } catch {}
+  }
+
+  // ---------- content ----------
+  const VOWELS = 'аеёиоуыэюя';
+  const ALPHABET = 'абвгдеёжзийклмнопрстуфхцчшщъыьэюя';
+  const CONSONANTS = [...ALPHABET].filter(ch => !VOWELS.includes(ch) && ch !== 'ь' && ch !== 'ъ').join('');
+  const isV = ch => VOWELS.includes(ch);
+  const colorLetters = w => [...w].map(ch => `<span class="${isV(ch) ? 'v' : 'c'}">${ch}</span>`).join('');
+
+  // w: word, e: picture, s: syllables (school split), lv: 1 easy / 2 harder, trap: spelling differs from sound
+  const WORDS = [
+    { w: 'кот', e: '🐱', s: ['кот'], lv: 1 },
+    { w: 'дом', e: '🏠', s: ['дом'], lv: 1 },
+    { w: 'сыр', e: '🧀', s: ['сыр'], lv: 1 },
+    { w: 'лук', e: '🧅', s: ['лук'], lv: 1 },
+    { w: 'жук', e: '🪲', s: ['жук'], lv: 1 },
+    { w: 'кит', e: '🐳', s: ['кит'], lv: 1 },
+    { w: 'нос', e: '👃', s: ['нос'], lv: 1 },
+    { w: 'мяч', e: '⚽', s: ['мяч'], lv: 1 },
+    { w: 'шар', e: '🎈', s: ['шар'], lv: 1 },
+    { w: 'торт', e: '🎂', s: ['торт'], lv: 1 },
+    { w: 'слон', e: '🐘', s: ['слон'], lv: 1 },
+    { w: 'волк', e: '🐺', s: ['волк'], lv: 1 },
+    { w: 'зонт', e: '☂️', s: ['зонт'], lv: 1 },
+    { w: 'тигр', e: '🐯', s: ['тигр'], lv: 1 },
+    { w: 'ключ', e: '🔑', s: ['ключ'], lv: 1 },
+    { w: 'сова', e: '🦉', s: ['со', 'ва'], lv: 1 },
+    { w: 'лиса', e: '🦊', s: ['ли', 'са'], lv: 1 },
+    { w: 'рыба', e: '🐟', s: ['ры', 'ба'], lv: 1 },
+    { w: 'луна', e: '🌙', s: ['лу', 'на'], lv: 1 },
+    { w: 'роза', e: '🌹', s: ['ро', 'за'], lv: 1 },
+    { w: 'коза', e: '🐐', s: ['ко', 'за'], lv: 1 },
+    { w: 'утка', e: '🦆', s: ['ут', 'ка'], lv: 1 },
+    { w: 'нога', e: '🦵', s: ['но', 'га'], lv: 1 },
+    { w: 'рука', e: '✋', s: ['ру', 'ка'], lv: 1 },
+    { w: 'мыло', e: '🧼', s: ['мы', 'ло'], lv: 1 },
+    { w: 'часы', e: '⌚', s: ['ча', 'сы'], lv: 1 },
+    { w: 'лыжи', e: '🎿', s: ['лы', 'жи'], lv: 1 },
+    { w: 'ёлка', e: '🎄', s: ['ёл', 'ка'], lv: 1 },
+    { w: 'книга', e: '📕', s: ['кни', 'га'], lv: 1 },
+    { w: 'пчела', e: '🐝', s: ['пче', 'ла'], lv: 1 },
+    { w: 'банан', e: '🍌', s: ['ба', 'нан'], lv: 1 },
+    { w: 'лимон', e: '🍋', s: ['ли', 'мон'], lv: 1 },
+    { w: 'груша', e: '🍐', s: ['гру', 'ша'], lv: 1 },
+    { w: 'панда', e: '🐼', s: ['пан', 'да'], lv: 1 },
+    { w: 'змея', e: '🐍', s: ['зме', 'я'], lv: 1 },
+    { w: 'паук', e: '🕷️', s: ['па', 'ук'], lv: 1 },
+    { w: 'машина', e: '🚗', s: ['ма', 'ши', 'на'], lv: 2 },
+    { w: 'собака', e: '🐶', s: ['со', 'ба', 'ка'], lv: 2 },
+    { w: 'корова', e: '🐄', s: ['ко', 'ро', 'ва'], lv: 2 },
+    { w: 'ракета', e: '🚀', s: ['ра', 'ке', 'та'], lv: 2 },
+    { w: 'яблоко', e: '🍎', s: ['яб', 'ло', 'ко'], lv: 2 },
+    { w: 'жираф', e: '🦒', s: ['жи', 'раф'], lv: 2 },
+    { w: 'акула', e: '🦈', s: ['а', 'ку', 'ла'], lv: 2 },
+    { w: 'улитка', e: '🐌', s: ['у', 'лит', 'ка'], lv: 2 },
+    { w: 'бабочка', e: '🦋', s: ['ба', 'боч', 'ка'], lv: 2 },
+    { w: 'чашка', e: '☕', s: ['чаш', 'ка'], lv: 2 },
+    { w: 'самолёт', e: '✈️', s: ['са', 'мо', 'лёт'], lv: 2 },
+    { w: 'матрёшка', e: '🪆', s: ['мат', 'рёш', 'ка'], lv: 2 },
+    { w: 'дерево', e: '🌳', s: ['де', 'ре', 'во'], lv: 2 },
+    { w: 'капуста', e: '🥬', s: ['ка', 'пус', 'та'], lv: 2 },
+    { w: 'помидор', e: '🍅', s: ['по', 'ми', 'дор'], lv: 2 },
+    { w: 'черепаха', e: '🐢', s: ['че', 'ре', 'па', 'ха'], lv: 2 },
+    { w: 'курица', e: '🐔', s: ['ку', 'ри', 'ца'], lv: 2 },
+    { w: 'заяц', e: '🐰', s: ['за', 'яц'], lv: 2 },
+    { w: 'очки', e: '👓', s: ['оч', 'ки'], lv: 2 },
+    { w: 'звезда', e: '⭐', s: ['звез', 'да'], lv: 2 },
+    { w: 'мышь', e: '🐭', s: ['мышь'], lv: 2, trap: true },
+    { w: 'ёж', e: '🦔', s: ['ёж'], lv: 2, trap: true },
+    { w: 'гриб', e: '🍄', s: ['гриб'], lv: 2, trap: true },
+    { w: 'лев', e: '🦁', s: ['лев'], lv: 2, trap: true },
+    { w: 'арбуз', e: '🍉', s: ['ар', 'буз'], lv: 2, trap: true },
+    { w: 'лодка', e: '⛵', s: ['лод', 'ка'], lv: 2, trap: true },
+    { w: 'морковь', e: '🥕', s: ['мор', 'ковь'], lv: 2, trap: true },
+    { w: 'поезд', e: '🚂', s: ['по', 'езд'], lv: 2, trap: true }
+  ];
+  const ALLWORDS = new Set(WORDS.map(x => x.w));
+  const pool = () => state.level === 1 ? WORDS.filter(x => x.lv === 1) : WORDS;
+  // avoid repeating the same word inside a round
+  function pickWord(list) {
+    const fresh = list.filter(x => !state.recent.includes(x.w));
+    const x = pick(fresh.length ? fresh : list);
+    state.recent.push(x.w); if (state.recent.length > 12) state.recent.shift();
+    return x;
+  }
+  function pictureOptions(target, n = 4) {
+    const others = shuffle(WORDS.filter(x => x.e !== target.e)).slice(0, n - 1);
+    return shuffle([target, ...others]);
+  }
+
+  // жи-ши, ча-ща, чу-щу and similar: the gap and its two choices
+  const RULES = [
+    { w: 'лыжи', i: 3, o: ['и', 'ы'] }, { w: 'машина', i: 3, o: ['и', 'ы'] }, { w: 'жираф', i: 1, o: ['и', 'ы'] },
+    { w: 'часы', i: 1, o: ['а', 'я'] }, { w: 'чашка', i: 1, o: ['а', 'я'] }, { w: 'очки', i: 1, o: ['ч', 'чь'] },
+    { w: 'мышь', i: 4, a: 'ь', o: ['ь', '—'] }, { w: 'морковь', i: 7, a: 'ь', o: ['ь', '—'] },
+    { w: 'мяч', i: 3, a: '—', o: ['ь', '—'] }, { w: 'ключ', i: 4, a: '—', o: ['ь', '—'] }
+  ];
+  const RIDDLES = [
+    { t: 'Он большой и серый. У него длинный нос.', a: '🐘', o: ['🐭', '🐺', '🦁'] },
+    { t: 'Она маленькая и серая. Она любит сыр.', a: '🐭', o: ['🐘', '🦊', '🐄'] },
+    { t: 'Он жёлтый и длинный. Его любят обезьяны.', a: '🍌', o: ['🍎', '🍋', '🍐'] },
+    { t: 'Она рыжая и хитрая. Живёт в лесу.', a: '🦊', o: ['🐺', '🐰', '🐻'] },
+    { t: 'Она летает и делает мёд.', a: '🐝', o: ['🦋', '🐞', '🕷️'] },
+    { t: 'Он колючий. Он живёт в лесу.', a: '🦔', o: ['🐰', '🐭', '🐢'] },
+    { t: 'У неё четыре колеса. Она едет по дороге.', a: '🚗', o: ['✈️', '⛵', '🚀'] },
+    { t: 'Он летит к звёздам.', a: '🚀', o: ['🚗', '🚂', '⛵'] },
+    { t: 'Она говорит «му» и даёт молоко.', a: '🐄', o: ['🐐', '🐶', '🐱'] },
+    { t: 'Она говорит «гав-гав».', a: '🐶', o: ['🐱', '🐄', '🐔'] },
+    { t: 'Она говорит «мяу».', a: '🐱', o: ['🐶', '🐭', '🦆'] },
+    { t: 'Им играют в футбол.', a: '⚽', o: ['🎈', '🔑', '📕'] },
+    { t: 'Он белый и холодный. Он идёт зимой.', a: '❄️', o: ['☀️', '🌧️', '🌈'] },
+    { t: 'Он большой и полосатый. Внутри он красный.', a: '🍉', o: ['🍎', '🍅', '🍓'] },
+    { t: 'Он сладкий. На нём горят свечи.', a: '🎂', o: ['🧀', '🍞', '🍉'] },
+    { t: 'Им открывают дверь.', a: '🔑', o: ['☂️', '⚽', '👓'] },
+    { t: 'Она ползёт медленно и носит свой домик.', a: '🐌', o: ['🐍', '🐞', '🐟'] },
+    { t: 'Её наряжают на Новый год.', a: '🎄', o: ['🌳', '🌹', '🍄'] },
+    { t: 'Он светит днём. Он жёлтый и тёплый.', a: '☀️', o: ['🌙', '⭐', '❄️'] },
+    { t: 'Она плавает в воде. У неё нет ног.', a: '🐟', o: ['🦆', '🐸', '🐢'] },
+    { t: 'Его надевают, когда идёт дождь.', a: '☂️', o: ['👓', '⌚', '🎿'] },
+    { t: 'На них катаются зимой по снегу.', a: '🎿', o: ['⚽', '🚲', '⛵'] }
+  ];
+
+  // ---------- task makers ----------
+  function letterOptions(correct, n = 4) {
+    const set = new Set([correct]);
+    const base = isV(correct) ? VOWELS : CONSONANTS;
+    for (const ch of shuffle([...base])) { if (set.size >= n) break; set.add(ch); }
+    return shuffle([...set]);
+  }
+
+  const MODES = {
+    first: {
+      name: 'Первая буква', desc: 'С какой буквы слово?', pic: '<span class="c">К</span>🐱',
+      make() {
+        const x = pickWord(pool());
+        const ch = x.w[0];
+        const opts = letterOptions(ch);
+        const labels = {}; opts.forEach(o => labels[o] = o.toUpperCase() + o);
+        return { type: 'choice', text: 'С какой буквы начинается слово?', speech: `${x.w}. С какой буквы начинается слово ${x.w}?`,
+          stage: `<div class="picture">${x.e}</div>`, answer: ch, options: opts, labels, word: x.w };
+      }
+    },
+    vowels: {
+      name: 'Гласные', desc: 'Гласная или согласная?', pic: '<span class="v">А</span><span class="c">Б</span>',
+      make() {
+        if (state.level === 1 || Math.random() < .3) {
+          const ch = Math.random() < .5 ? pick([...VOWELS]) : pick([...CONSONANTS]);
+          return { type: 'choice', text: 'Гласная или согласная?', speech: 'Это гласная или согласная буква?',
+            stage: `<div class="letter-big">${ch.toUpperCase()}${ch}</div>`, answer: isV(ch) ? 'v' : 'c', options: ['v', 'c'],
+            labels: { v: '<span class="v">гласная</span>', c: '<span class="c">согласная</span>' }, cls: 'two label',
+            reveal: { v: 'v', c: 'c' }, revealLetter: ch };
+        }
+        const x = pickWord(pool().filter(w => w.w.length >= 4));
+        return { type: 'findv', text: 'Найди все гласные', speech: `Найди все гласные буквы в слове ${x.w}.`, x };
+      }
+    },
+    syll: {
+      name: 'Слоги', desc: 'Собери слово из слогов', pic: '<span>ли</span>·<span>са</span>',
+      make() {
+        const multi = pool().filter(w => w.s.length >= 2);
+        if (Math.random() < .3) {
+          const x = pickWord(pool());
+          return { type: 'choice', text: 'Сколько слогов в слове?', speech: `Сколько слогов в слове ${x.w}? Подсказка: сколько гласных, столько и слогов.`,
+            stage: `<div class="picture">${x.e}</div><div class="word">${colorLetters(x.w)}</div>`, answer: x.s.length, options: [1, 2, 3, 4], word: x.w };
+        }
+        const x = pickWord(multi);
+        let extra = [];
+        if (state.level === 2) {
+          const others = WORDS.flatMap(w => w.s).filter(s => !x.s.includes(s) && s.length <= 3);
+          extra = shuffle([...new Set(others)]).slice(0, 2);
+        }
+        return { type: 'build', unit: 'syl', text: 'Собери слово из слогов', speech: `Собери слово ${x.w}.`, x, parts: x.s, tiles: shuffle([...x.s, ...extra]) };
+      }
+    },
+    build: {
+      name: 'Собери слово', desc: 'Слово из букв', pic: '<span class="c">к</span><span class="v">о</span><span class="c">т</span>',
+      make() {
+        const list = state.level === 1 ? pool().filter(w => w.w.length <= 4) : pool().filter(w => w.w.length >= 4 && w.w.length <= 7);
+        const x = pickWord(list);
+        const parts = [...x.w];
+        let extra = [];
+        if (state.level === 2) extra = shuffle([...ALPHABET].filter(ch => !parts.includes(ch) && ch !== 'ъ' && ch !== 'ь')).slice(0, 2);
+        return { type: 'build', unit: 'let', text: 'Собери слово', speech: `Собери слово ${x.w}.`, x, parts, tiles: shuffle([...parts, ...extra]) };
+      }
+    },
+    gap: {
+      name: 'Вставь букву', desc: 'Какая буква пропала?', pic: '<span class="c">к</span>_<span class="c">т</span>',
+      make() {
+        if (state.level === 2 && Math.random() < .45) {
+          const r = pick(RULES); const x = WORDS.find(w => w.w === r.w);
+          const isSoft = r.o.includes('—');
+          const shown = isSoft ? r.w.replace(/ь$/, '') + '<span class="gap">?</span>' : [...r.w].map((ch, i) => i === r.i ? '<span class="gap">?</span>' : ch).join('');
+          return { type: 'choice', text: isSoft ? 'Нужен мягкий знак?' : 'Какую букву написать?', speech: `${x.w}. Какую букву надо написать?`,
+            stage: `<div class="picture">${x.e}</div><div class="word">${shown}</div>`,
+            answer: r.a || r.w[r.i], options: shuffle(r.o), labels: isSoft ? { 'ь': 'ь', '—': 'не нужен' } : null, cls: 'two', word: x.w };
+        }
+        const x = pickWord(pool().filter(w => !w.trap));
+        const idx = [...x.w].map((ch, i) => i).filter(i => (i === 0 || !isV(x.w[i])) && x.w[i] !== 'ь');
+        const i = pick(idx);
+        const ch = x.w[i];
+        const opts = letterOptions(ch, state.level === 1 ? 3 : 4).filter((o, _, a) => o === ch || !ALLWORDS.has(x.w.slice(0, i) + o + x.w.slice(i + 1)));
+        while (opts.length < 3) { const o = pick([...(isV(ch) ? VOWELS : CONSONANTS)]); if (!opts.includes(o)) opts.push(o); }
+        const shown = [...x.w].map((c, k) => k === i ? '<span class="gap">?</span>' : c).join('');
+        return { type: 'choice', text: 'Какая буква пропала?', speech: `${x.w}. Какая буква пропала?`,
+          stage: `<div class="picture">${x.e}</div><div class="word">${shown}</div>`, answer: ch, options: shuffle(opts), cls: opts.length === 3 ? 'three' : '', word: x.w };
+      }
+    },
+    read: {
+      name: 'Читаем', desc: 'Прочитай и найди картинку', pic: '📖',
+      make() {
+        if (state.level === 2 && Math.random() < .6) {
+          const r = pick(RIDDLES.filter(r => !state.recent.includes(r.t)));
+          state.recent.push(r.t); if (state.recent.length > 12) state.recent.shift();
+          return { type: 'choice', text: 'Прочитай. О ком или о чём это?', speech: 'Прочитай и найди картинку.',
+            stage: `<div class="sentence">${r.t}</div>`, answer: r.a, options: shuffle([r.a, ...r.o]), cls: 'emoji', helpSpeech: r.t };
+        }
+        const x = pickWord(pool());
+        const opts = pictureOptions(x);
+        const labels = {}; opts.forEach(o => labels[o.e] = o.e);
+        return { type: 'choice', text: 'Прочитай слово и найди картинку', speech: 'Прочитай слово и найди картинку.',
+          stage: `<div class="word">${x.w}</div>`, answer: x.e, options: opts.map(o => o.e), labels, cls: 'emoji', helpSpeech: x.w };
+      }
+    }
+  };
+  const ORDER = ['first', 'vowels', 'syll', 'build', 'gap', 'read'];
+
+  // ---------- screens ----------
+  const bestKey = mode => `va-best-${mode}-${state.level}`;
+
+  function renderMenu() {
+    state.mode = null;
+    try { speechSynthesis.cancel(); } catch {}
+    const best = k => { const b = store.get(bestKey(k)); return b != null ? '★ лучший результат: ' + b + ' из ' + ROUND : ''; };
+    const cards = ORDER.map(k => { const m = MODES[k];
+      return `<button class="game" data-mode="${k}"><div class="pic">${m.pic}</div><div class="name">${m.name}</div><div class="desc">${m.desc}</div><div class="best">${best(k)}</div></button>`; }).join('');
+    app.innerHTML = `
+      <div class="top">
+        <div><a class="home-link" href="../escola/">← Все предметы</a><h1>Весёлая азбука</h1><p class="sub">Выбери игру</p></div>
+        <div class="levels" role="group" aria-label="Уровень">
+          <button data-level="1" aria-pressed="${state.level === 1}">Лёгкий</button>
+          <button data-level="2" aria-pressed="${state.level === 2}">Посложнее</button>
+        </div>
+      </div>
+      <div class="games">${cards}
+        <button class="game mix" data-mode="mix"><div class="pic"><span class="c">Б</span><span class="v">у</span><span class="c">к</span><span class="v">в</span>ы</div><div class="name">Всё подряд</div><div class="desc">Задания из всех игр</div><div class="best">${best('mix')}</div></button>
+      </div>
+      <p class="legend"><span class="v">●</span> гласные красные, <span class="c">●</span> согласные синие, как в букваре.</p>`;
+    // fix: "Буквы" pic colours: б-у-к-в-ы → c v c c v
+    const mp = app.querySelector('.game.mix .pic'); mp.innerHTML = colorLetters('Буквы'.toLowerCase()).replace('б', 'Б');
+    app.querySelectorAll('[data-level]').forEach(b => b.onclick = () => { state.level = +b.dataset.level; store.set('va-level', state.level); renderMenu(); });
+    app.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => startGame(b.dataset.mode));
+  }
+
+  function startGame(mode) { state.mode = mode; state.q = 0; state.results = []; state.recent = []; nextQuestion(); }
+
+  function nextQuestion() {
+    if (state.q >= ROUND) return renderEnd();
+    const key = state.mode === 'mix' ? pick(ORDER) : state.mode;
+    state.cur = MODES[key].make();
+    state.tries = 0; state.locked = false;
+    renderQuestion();
+    say(state.cur.speech);
+  }
+
+  function shell(inner) {
+    const dots = Array.from({ length: ROUND }, (_, i) =>
+      `<i class="${i < state.q ? (state.results[i] ? 'ok' : 'miss') : i === state.q ? 'now' : ''}"></i>`).join('');
+    app.innerHTML = `
+      <div class="bar">
+        <button class="icon-btn" id="home" aria-label="К списку игр">←</button>
+        <div class="progress" aria-label="Задание ${state.q + 1} из ${ROUND}">${dots}</div>
+        <button class="icon-btn" id="speak" aria-label="Послушать задание">🔊</button>
+      </div>
+      <div class="card">
+        <div class="question">${state.cur.text}</div>
+        ${inner}
+        <div class="feedback" id="fb" aria-live="polite"></div>
+      </div>`;
+    document.getElementById('home').onclick = renderMenu;
+    document.getElementById('speak').onclick = () => say(state.cur.speech);
+  }
+
+  function renderQuestion() {
+    const c = state.cur;
+    if (c.type === 'choice') {
+      const btns = c.options.map(o => `<button class="ans" data-v="${esc(o)}">${c.labels ? c.labels[o] : o}</button>`).join('');
+      const cls = c.cls || (c.options.length === 3 ? 'three' : c.options.length === 2 ? 'two' : '');
+      shell(`<div class="stage">${c.stage}</div><div class="answers ${cls}">${btns}</div>`);
+      app.querySelectorAll('.ans').forEach(b => b.onclick = () => answerChoice(b));
+    } else if (c.type === 'build') {
+      const slots = c.parts.map((_, i) => `<div class="slot ${c.unit === 'syl' ? 'syl' : ''} ${i === 0 ? 'next' : ''}" data-i="${i}"></div>`).join('');
+      const tiles = c.tiles.map((t, i) => `<button class="tile" data-k="${i}" data-v="${esc(t)}">${t}</button>`).join('');
+      c.pos = 0;
+      shell(`<div class="stage"><div class="picture">${c.x.e}</div><div class="slots">${slots}</div></div><div class="tiles">${tiles}</div>`);
+      app.querySelectorAll('.tile').forEach(b => b.onclick = () => answerBuild(b));
+    } else if (c.type === 'findv') {
+      c.left = [...c.x.w].filter(isV).length;
+      const tiles = [...c.x.w].map((ch, i) => `<button class="tile" data-k="${i}" data-v="${ch}">${ch}</button>`).join('');
+      shell(`<div class="stage"><div class="picture">${c.x.e}</div></div><div class="tiles">${tiles}</div>`);
+      app.querySelectorAll('.tile').forEach(b => b.onclick = () => answerFindV(b));
+    }
+  }
+
+  const PRAISE = ['Молодец!', 'Верно!', 'Отлично!', 'Умница!', 'Здорово!', 'Так держать!'];
+  function success(extraSpeech) {
+    state.locked = true;
+    const ok = state.tries === 0;
+    state.results[state.q] = ok;
+    const p = pick(PRAISE), fb = document.getElementById('fb');
+    fb.className = 'feedback good pop';
+    fb.textContent = ok ? p + ' ⭐' : p;
+    soundOk(); say(extraSpeech ? `${p} ${extraSpeech}` : p);
+    state.q++;
+    setTimeout(nextQuestion, extraSpeech ? 2000 : 1400);
+  }
+  function oops(fbText) {
+    state.tries++;
+    soundBad();
+    const fb = document.getElementById('fb');
+    fb.className = 'feedback bad'; fb.textContent = fbText || 'Подумай ещё раз';
+  }
+
+  function answerChoice(btn) {
+    if (state.locked) return;
+    const c = state.cur, v = btn.dataset.v;
+    if (String(c.answer) === v) {
+      btn.classList.add('right', 'pop');
+      app.querySelectorAll('.ans').forEach(b => b.disabled = true);
+      if (c.revealLetter) { const L = app.querySelector('.letter-big'); if (L) L.className = 'letter-big ' + (isV(c.revealLetter) ? 'v' : 'c'); }
+      return success(c.word || '');
+    }
+    btn.classList.add('wrong'); btn.disabled = true;
+    oops();
+    if (state.tries === 1) { say(c.helpSpeech ? 'Подумай ещё раз. Послушай: ' + c.helpSpeech : 'Подумай ещё раз'); return; }
+    state.locked = true;
+    state.results[state.q] = false;
+    app.querySelectorAll('.ans').forEach(b => { b.disabled = true; if (b.dataset.v === String(c.answer)) b.classList.add('right', 'pop'); });
+    const fb = document.getElementById('fb');
+    fb.innerHTML = '<span>Правильный ответ отмечен зелёным</span><button class="next" id="next">Дальше →</button>';
+    if (c.word) say(c.word);
+    state.q++;
+    document.getElementById('next').onclick = nextQuestion;
+  }
+
+  function answerBuild(btn) {
+    if (state.locked) return;
+    const c = state.cur;
+    const want = c.parts[c.pos];
+    if (btn.dataset.v === want) {
+      soundTap();
+      btn.classList.add('used'); btn.classList.remove('hint');
+      app.querySelectorAll('.tile.hint').forEach(t => t.classList.remove('hint'));
+      const slot = app.querySelector(`.slot[data-i="${c.pos}"]`);
+      slot.innerHTML = c.unit === 'syl' ? want : `<span class="${isV(want) ? 'v' : 'c'}">${want}</span>`;
+      slot.classList.remove('next'); slot.classList.add('filled');
+      c.pos++;
+      const nx = app.querySelector(`.slot[data-i="${c.pos}"]`); if (nx) nx.classList.add('next');
+      document.getElementById('fb').textContent = '';
+      if (c.pos >= c.parts.length) {
+        app.querySelectorAll('.slot').forEach(s => { if (c.unit === 'syl') s.innerHTML = colorLetters(s.textContent); });
+        success(c.x.w);
+      }
+      return;
+    }
+    btn.classList.remove('wrong'); void btn.offsetWidth; btn.classList.add('wrong');
+    setTimeout(() => btn.classList.remove('wrong'), 450);
+    oops(c.unit === 'syl' ? 'Не тот слог' : 'Не та буква');
+    if (state.tries >= 2) {
+      const h = [...app.querySelectorAll('.tile:not(.used)')].find(t => t.dataset.v === want);
+      if (h) h.classList.add('hint');
+      say(c.unit === 'syl' ? `Нужен слог ${want}` : c.x.w);
+    }
+  }
+
+  function answerFindV(btn) {
+    if (state.locked) return;
+    const c = state.cur, ch = btn.dataset.v;
+    if (isV(ch)) {
+      soundTap();
+      btn.classList.add('vfound');
+      c.left--;
+      document.getElementById('fb').textContent = '';
+      if (c.left === 0) {
+        app.querySelectorAll('.tile:not(.vfound)').forEach(t => t.classList.add('cshow'));
+        const n = [...c.x.w].filter(isV).length;
+        success(`${c.x.w}: ${n} ${plural(n, 'гласная', 'гласные', 'гласных')}.`);
+      }
+      return;
+    }
+    btn.classList.remove('wrong'); void btn.offsetWidth; btn.classList.add('wrong');
+    setTimeout(() => { btn.classList.remove('wrong'); btn.classList.add('cshow'); }, 450);
+    oops(`«${ch}» — согласная`);
+  }
+
+  function renderEnd() {
+    const got = state.results.filter(Boolean).length;
+    const key = bestKey(state.mode), prev = store.get(key);
+    const record = prev == null || got > prev;
+    if (record) store.set(key, got);
+    const title = got >= 9 ? 'Великолепно!' : got >= 7 ? 'Очень хорошо!' : got >= 5 ? 'Хорошо!' : 'Попробуем ещё раз?';
+    const stars = state.results.map((r, i) => `<span class="${r ? '' : 'off'}" style="animation-delay:${i * 80}ms">⭐</span>`).join('');
+    app.innerHTML = `
+      <div class="card end">
+        <h2>${title}</h2>
+        <div class="stars">${stars}</div>
+        <p class="sub">Звёзд: ${got} из ${ROUND}${record && got > 0 ? ' — новый рекорд!' : ''}</p>
+        <div class="end-actions">
+          <button class="next" id="again">Ещё раз</button>
+          <button class="next ghost" id="menu">Другие игры</button>
+        </div>
+      </div>`;
+    if (got >= 7) tone([523, 659, 784, 1047], .14);
+    say(`${title} ${got} ${plural(got, 'звезда', 'звезды', 'звёзд')} из десяти.`);
+    document.getElementById('again').onclick = () => startGame(state.mode);
+    document.getElementById('menu').onclick = renderMenu;
+  }
+
+  try { speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged = () => {}; } catch {}
+  renderMenu();
+})();
+</script>
+</body>
+</html>

@@ -7,8 +7,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Весёлый счёт">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
-<style>*{box-sizing:border-box}html,body{margin:0}:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}[hidden]{display:none!important}</style>
+<style>*{box-sizing:border-box}html,body{margin:0}:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}[hidden]{display:none!important}
+.home-link{display:inline-flex;align-items:center;min-height:44px;margin-bottom:6px;padding:6px 16px;border:2px solid #1d3f8f;border-radius:999px;background:#fff;color:#1d3f8f;font-family:"Nunito",system-ui,sans-serif;font-weight:900;font-size:1.05rem;text-decoration:none;-webkit-tap-highlight-color:transparent}</style>
 <title>Весёлый счёт</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Neucha&family=Nunito:wght@600;800;900&display=swap">
@@ -341,7 +341,7 @@ button:focus-visible { outline: 4px solid var(--sun); outline-offset: 3px; }
     const bestMix = store.get(bestKey('mix'));
     app.innerHTML = `
       <div class="top">
-        <div><h1>Весёлый счёт</h1><p class="sub">Выбери игру</p></div>
+        <div><a class="home-link" href="../escola/">← Все предметы</a><h1>Весёлый счёт</h1><p class="sub">Выбери игру</p></div>
         <div class="levels" role="group" aria-label="Уровень">
           <button data-level="10" aria-pressed="${state.level === 10}">До 10</button>
           <button data-level="20" aria-pressed="${state.level === 20}">До 20</button>
