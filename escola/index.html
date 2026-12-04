@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Весёлая школа">
+<title>Весёлая школа</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Neucha&family=Nunito:wght@600;800;900&display=swap">
+<style>
+/* Notebook page (тетрадь в клетку) like the three games: one big card per subject. */
+:root {
+  --paper: #fbfcff; --grid: #d6e2f5; --margin: #e8807a; --ink: #1d3f8f; --ink-soft: #5a6f9e;
+  --card: #ffffff; --math: #2160c9; --read: #d8342c; --geo: #1f9a55;
+  --hand: "Neucha", "Comic Sans MS", cursive;
+  --body: "Nunito", "Trebuchet MS", system-ui, sans-serif;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+:root { padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
+body {
+  background-color: var(--paper);
+  background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 28px 28px;
+  color: var(--ink); font-family: var(--body);
+  -webkit-tap-highlight-color: transparent; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
+  touch-action: manipulation; overflow-x: hidden;
+}
+body::after { content: ""; position: fixed; top: 0; bottom: 0; left: max(28px, calc(env(safe-area-inset-left, 0px) + 12px)); width: 2px; background: var(--margin); opacity: .55; pointer-events: none; }
+.app { min-height: 100%; max-width: 980px; margin: 0 auto; padding-left: max(40px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 28px 32px; display: flex; flex-direction: column; gap: 22px; }
+h1 { font-family: var(--hand); font-weight: 400; font-size: clamp(2.8rem, 8vw, 4.4rem); line-height: 1; margin: 0; }
+.sub { font-size: 1.3rem; color: var(--ink-soft); margin: 8px 0 0; font-weight: 600; }
+.subjects { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; flex: 1; align-content: center; }
+.subj {
+  --c: var(--ink);
+  background: var(--card); border: 3px solid var(--c); border-radius: 26px; box-shadow: 0 7px 0 var(--c);
+  color: var(--ink); text-decoration: none; padding: 22px 20px; min-height: 260px;
+  display: flex; flex-direction: column; gap: 8px; transition: transform .08s, box-shadow .08s;
+}
+.subj:active { transform: translateY(5px); box-shadow: 0 2px 0 var(--c); }
+.subj:focus-visible { outline: 4px solid #f5b400; outline-offset: 4px; }
+.subj .pic { font-size: 3.6rem; line-height: 1.1; font-weight: 900; color: var(--c); min-height: 4.2rem; display: flex; align-items: center; }
+.subj .pic.hand { font-family: var(--hand); font-weight: 400; }
+.subj .kind { text-transform: uppercase; letter-spacing: .08em; font-weight: 900; font-size: .95rem; color: var(--c); }
+.subj .name { font-family: var(--hand); font-size: 2.3rem; line-height: 1.05; }
+.subj .desc { color: var(--ink-soft); font-weight: 600; font-size: 1.1rem; margin-top: auto; }
+.math { --c: var(--math); } .read { --c: var(--read); } .geo { --c: var(--geo); }
+@media (max-width: 720px) {
+  .subjects { grid-template-columns: 1fr; }
+  .subj { min-height: 0; display: grid; grid-template-columns: auto 1fr; column-gap: 18px; align-items: center; }
+  .subj .pic { grid-row: span 3; font-size: 3rem; }
+  .subj .desc { margin-top: 0; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <div><h1>Весёлая школа</h1><p class="sub">Выбери предмет</p></div>
+  <nav class="subjects">
+    <a class="subj math" href="../matematica/"><div class="pic hand">2+3</div><div class="kind">Математика</div><div class="name">Весёлый счёт</div><div class="desc">Счёт, плюс и минус, сравнение, фигуры</div></a>
+    <a class="subj read" href="../leitura/"><div class="pic hand">Аа</div><div class="kind">Чтение</div><div class="name">Весёлая азбука</div><div class="desc">Буквы, слоги, слова и короткие тексты</div></a>
+    <a class="subj geo" href="../geografia/"><div class="pic">🌍</div><div class="kind">Окружающий мир</div><div class="name">Вокруг света</div><div class="desc">Материки, океаны, страны, времена года</div></a>
+  </nav>
+</div>
+</body>
+</html>
