@@ -43,7 +43,7 @@ const tone = v => (v > 0 ? PROFIT : v < 0 ? LOSS : INK);
 
 widget = {
   layout: 2,
-  initialState: { log: {}, last: null },
+  initialState: { log: {}, quote: null },
   refreshMinutes: 60,
   async load(ctx) {
     const late = Promise.all(LATE.map(getJson)), proxy = Promise.all(PROXY.map(getJson));
@@ -73,11 +73,11 @@ widget = {
     const log = { ...ctx.state.log }, before = rows.length > 1 ? rows[rows.length - 2][1] : prev;
     for (const [d, c] of rows) { log[d] = Math.round(QTY * (c - prev) * 100) / 100; prev = c; }
     ctx.state.log = Object.fromEntries(Object.entries(log).sort(([x], [y]) => (x < y ? -1 : 1)).slice(-400));
-    ctx.state.last = { day: mk, price: now, prev: before, at: ctx.now, src, srcAt: nowAt * 1000 };
+    ctx.state.quote = { day: mk, price: now, prev: before, at: ctx.now, src, srcAt: nowAt * 1000 };
   },
   actions: { async refresh(ctx) { await widget.load(ctx); } },
   render(ctx) {
-    const f = ctx.family, L = ctx.locale, log = ctx.state.log ?? {}, last = ctx.state.last;
+    const f = ctx.family, L = ctx.locale, log = ctx.state.log ?? {}, last = ctx.state.quote;
     const today = dayOf(ctx.now, ctx.timeZone), p = partsOf(today);
     const mday = last ? dayOf(last.day) : today, v = last ? log[last.day] ?? 0 : null;
     const sumOf = days => days.reduce((a, d) => a + (log[iso(d)] ?? 0), 0);
