@@ -1,8 +1,8 @@
 {
- "skill": "172c6925.bdae1f4a",
+ "skill": "933f79a6.e926899c",
  "harness": "1.1",
  "name": "P&L diário",
- "prompt": "Cria um widget para o iPhone onde possa controlar o profit e loss em cada dia. Posição: 334,4906 unidades de VWCE (Vanguard FTSE All-World, Xetra). Vai vendo a cotação no Yahoo de hora a hora e calcula o lucro ou perda do dia com as quantidades.",
+ "prompt": "Cria um widget para o iPhone onde possa controlar o profit e loss em cada dia. Posição: 334,4906 unidades de VWCE (Vanguard FTSE All-World, Xetra). Vai vendo a cotação no Yahoo de hora a hora e calcula o lucro ou perda do dia com as quantidades. O preço de hoje deve acompanhar o da corretora, que continua a negociar depois do fecho de Xetra.",
  "look": {
   "level": 2,
   "style": "Month tiles",

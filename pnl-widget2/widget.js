@@ -1,6 +1,8 @@
 // P&L diário do VWCE: quantidade × (cotação − fecho anterior), com a cotação do Yahoo de hora a hora.
 const SYMBOL = "VWCE.DE", NAME = "VWCE", QTY = 334.4906, CUR = "EUR", MARKET_TZ = "Europe/Berlin";
 const URL = "https://query1.finance.yahoo.com/v8/finance/chart/" + SYMBOL + "?range=1mo&interval=1d";
+// Xetra closes at 17:30. Stuttgart and Frankfurt trade VWCE until 22:00 and 20:00, as the broker does: their latest price stands for today.
+const LATE = ["VWCE.SG", "VWCE.F"].map(s => "https://query1.finance.yahoo.com/v8/finance/chart/" + s + "?range=1d&interval=1d");
 const P = (light, dark) => ({ light, dark });
 const PROFIT = "#7DF5D5", LOSS = "#FFA39B", INK = "#FFFFFF";
 const key = (ms, tz) => new Intl.DateTimeFormat("en-CA", { timeZone: tz }).format(new Date(ms));
@@ -39,6 +41,7 @@ widget = {
   initialState: { log: {}, last: null },
   refreshMinutes: 60,
   async load(ctx) {
+    const late = Promise.all(LATE.map(u => fetch(u).then(x => (x.ok ? x.json() : null)).catch(() => null)));
     const r = await fetch(URL);
     if (!r.ok) throw new Error("Yahoo " + r.status);
     const res = (await r.json())?.chart?.result?.[0], meta = res?.meta;
@@ -49,12 +52,17 @@ widget = {
     ts.forEach((s, i) => { if (typeof cl[i] === "number") byDay.set(key(s * 1000, MARKET_TZ), cl[i]); });
     const rows = [...byDay.entries()];
     const mk = key((meta.regularMarketTime ?? ts[ts.length - 1] ?? ctx.now / 1000) * 1000, MARKET_TZ);
-    if (rows.length && rows[rows.length - 1][0] === mk) rows[rows.length - 1][1] = meta.regularMarketPrice; else rows.push([mk, meta.regularMarketPrice]);
+    let now = meta.regularMarketPrice, nowAt = meta.regularMarketTime ?? 0;
+    for (const j of await late) {
+      const m = j?.chart?.result?.[0]?.meta;
+      if (m && typeof m.regularMarketPrice === "number" && m.currency === CUR && m.regularMarketTime > nowAt && key(m.regularMarketTime * 1000, MARKET_TZ) === mk) { now = m.regularMarketPrice; nowAt = m.regularMarketTime; }
+    }
+    if (rows.length && rows[rows.length - 1][0] === mk) rows[rows.length - 1][1] = now; else rows.push([mk, now]);
     let prev = typeof meta.chartPreviousClose === "number" ? meta.chartPreviousClose : rows[0][1];
     const log = { ...ctx.state.log }, before = rows.length > 1 ? rows[rows.length - 2][1] : prev;
     for (const [d, c] of rows) { log[d] = Math.round(QTY * (c - prev) * 100) / 100; prev = c; }
     ctx.state.log = Object.fromEntries(Object.entries(log).sort(([x], [y]) => (x < y ? -1 : 1)).slice(-400));
-    ctx.state.last = { day: mk, price: meta.regularMarketPrice, prev: before, at: ctx.now };
+    ctx.state.last = { day: mk, price: now, prev: before, at: ctx.now };
   },
   actions: { async refresh(ctx) { await widget.load(ctx); } },
   render(ctx) {
