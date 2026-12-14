@@ -3,6 +3,11 @@ const SYMBOL = "VWCE.DE", NAME = "VWCE", QTY = 334.4906, CUR = "EUR", MARKET_TZ 
 const URL = "https://query1.finance.yahoo.com/v8/finance/chart/" + SYMBOL + "?range=1mo&interval=1d";
 // Xetra closes at 17:30. Stuttgart and Frankfurt trade VWCE until 22:00 and 20:00, as the broker does: their latest price stands for today.
 const LATE = ["VWCE.SG", "VWCE.F"].map(s => "https://query1.finance.yahoo.com/v8/finance/chart/" + s + "?range=1d&interval=1d");
+// With no late quote: VWCE's move after Xetra's close is estimated from VT (the same FTSE world index, in USD, trading in New York) and EUR/USD.
+const PROXY = ["VT", "EURUSD=X"].map(s => "https://query1.finance.yahoo.com/v8/finance/chart/" + s + "?range=1d&interval=5m");
+const getJson = u => fetch(u).then(x => (x.ok ? x.json() : null)).catch(() => null);
+const priceAt = (j, t) => { const r = j?.chart?.result?.[0], ts = r?.timestamp ?? [], c = r?.indicators?.quote?.[0]?.close ?? []; let v = null; ts.forEach((s, i) => { if (s <= t && typeof c[i] === "number") v = c[i]; }); return v; };
+const SOURCE = { "VWCE.DE": "Xetra", "VWCE.SG": "Estugarda", "VWCE.F": "Frankfurt" };
 const P = (light, dark) => ({ light, dark });
 const PROFIT = "#7DF5D5", LOSS = "#FFA39B", INK = "#FFFFFF";
 const key = (ms, tz) => new Intl.DateTimeFormat("en-CA", { timeZone: tz }).format(new Date(ms));
@@ -41,7 +46,7 @@ widget = {
   initialState: { log: {}, last: null },
   refreshMinutes: 60,
   async load(ctx) {
-    const late = Promise.all(LATE.map(u => fetch(u).then(x => (x.ok ? x.json() : null)).catch(() => null)));
+    const late = Promise.all(LATE.map(getJson)), proxy = Promise.all(PROXY.map(getJson));
     const r = await fetch(URL);
     if (!r.ok) throw new Error("Yahoo " + r.status);
     const res = (await r.json())?.chart?.result?.[0], meta = res?.meta;
@@ -52,17 +57,23 @@ widget = {
     ts.forEach((s, i) => { if (typeof cl[i] === "number") byDay.set(key(s * 1000, MARKET_TZ), cl[i]); });
     const rows = [...byDay.entries()];
     const mk = key((meta.regularMarketTime ?? ts[ts.length - 1] ?? ctx.now / 1000) * 1000, MARKET_TZ);
-    let now = meta.regularMarketPrice, nowAt = meta.regularMarketTime ?? 0;
+    const xetraAt = meta.regularMarketTime ?? 0;
+    let now = meta.regularMarketPrice, nowAt = xetraAt, src = "Xetra";
     for (const j of await late) {
       const m = j?.chart?.result?.[0]?.meta;
-      if (m && typeof m.regularMarketPrice === "number" && m.currency === CUR && m.regularMarketTime > nowAt && key(m.regularMarketTime * 1000, MARKET_TZ) === mk) { now = m.regularMarketPrice; nowAt = m.regularMarketTime; }
+      if (m && typeof m.regularMarketPrice === "number" && m.currency === CUR && m.regularMarketTime > nowAt && key(m.regularMarketTime * 1000, MARKET_TZ) === mk) { now = m.regularMarketPrice; nowAt = m.regularMarketTime; src = SOURCE[m.symbol] ?? "Outra bolsa"; }
+    }
+    const [vt, fx] = await proxy, vm = vt?.chart?.result?.[0]?.meta, fm = fx?.chart?.result?.[0]?.meta;
+    if (vm && fm && typeof vm.regularMarketPrice === "number" && typeof fm.regularMarketPrice === "number" && vm.regularMarketTime > nowAt + 900 && vm.regularMarketTime - xetraAt < 8 * 3600) {
+      const vt0 = priceAt(vt, xetraAt), fx0 = priceAt(fx, xetraAt);
+      if (vt0 && fx0) { now = Math.round(meta.regularMarketPrice * (vm.regularMarketPrice / vt0) * (fx0 / fm.regularMarketPrice) * 100) / 100; nowAt = vm.regularMarketTime; src = "estimado"; }
     }
     if (rows.length && rows[rows.length - 1][0] === mk) rows[rows.length - 1][1] = now; else rows.push([mk, now]);
     let prev = typeof meta.chartPreviousClose === "number" ? meta.chartPreviousClose : rows[0][1];
     const log = { ...ctx.state.log }, before = rows.length > 1 ? rows[rows.length - 2][1] : prev;
     for (const [d, c] of rows) { log[d] = Math.round(QTY * (c - prev) * 100) / 100; prev = c; }
     ctx.state.log = Object.fromEntries(Object.entries(log).sort(([x], [y]) => (x < y ? -1 : 1)).slice(-400));
-    ctx.state.last = { day: mk, price: now, prev: before, at: ctx.now };
+    ctx.state.last = { day: mk, price: now, prev: before, at: ctx.now, src, srcAt: nowAt * 1000 };
   },
   actions: { async refresh(ctx) { await widget.load(ctx); } },
   render(ctx) {
@@ -77,7 +88,8 @@ widget = {
     const hero = VStack({ align: "leading", spacing: 2 }, second(label, 15, { minScale: 0.8 }),
       t(heroText, heroSize, "bold", { color: v === null ? INK : tone(v), contentTransition: "numericText", accentable: true, privacy: true, minScale: 0.6, maxWidth: "infinity", frameAlign: "leading" }));
     const quote = (font = 15, withPct = true) => last
-      ? HStack({ spacing: 6 }, t(NAME, font, "semibold", { fixedSize: true }), withPct ? null : second(price(last.price, L), font, { fixedSize: true }), withPct ? t(pct(last.prev ? last.price / last.prev - 1 : 0, L), font, "regular", { color: tone(last.price - last.prev), fixedSize: true }) : null)
+      ? HStack({ spacing: 6 }, t(NAME, font, "semibold", { fixedSize: true }), withPct ? null : second(price(last.price, L), font, { fixedSize: true }), withPct ? t(pct(last.prev ? last.price / last.prev - 1 : 0, L), font, "regular", { color: tone(last.price - last.prev), fixedSize: true }) : null,
+          withPct && f !== "small" && last.src ? second((last.src === "estimado" ? "≈ " : "") + price(last.price, L) + " · " + last.src + " " + formatOf(L, { hour: "2-digit", minute: "2-digit", timeZone: ctx.timeZone }).format(new Date(last.srcAt)), 13, { color: muted, minScale: 0.8 }) : null)
       : second("À espera da cotação de " + NAME, font, { lineLimit: 2 });
     const line = (lbl, x, font = 15, lw) => HStack({ spacing: 8 }, second(lbl, font, lw ? { width: lw, frameAlign: "leading" } : { fixedSize: true }), amount(x, font));
     const stale = last && ctx.now - last.at > 2 * 60 * 60000 ? Text({ date: last.at, style: "relative", font: 13, color: muted }) : null;
