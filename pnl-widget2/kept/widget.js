@@ -44,7 +44,10 @@ widget = {
     const res = (await r.json())?.chart?.result?.[0], meta = res?.meta;
     if (!meta || typeof meta.regularMarketPrice !== "number") throw new Error("Sem cotação");
     const ts = Array.isArray(res.timestamp) ? res.timestamp : [], cl = res.indicators?.quote?.[0]?.close ?? [];
-    const rows = ts.map((s, i) => [key(s * 1000, MARKET_TZ), cl[i]]).filter(([, c]) => typeof c === "number");
+    // Yahoo can send 2 rows for the same day (the daily bar and a live one): keep 1 row a day, the latest close.
+    const byDay = new Map();
+    ts.forEach((s, i) => { if (typeof cl[i] === "number") byDay.set(key(s * 1000, MARKET_TZ), cl[i]); });
+    const rows = [...byDay.entries()];
     const mk = key((meta.regularMarketTime ?? ts[ts.length - 1] ?? ctx.now / 1000) * 1000, MARKET_TZ);
     if (rows.length && rows[rows.length - 1][0] === mk) rows[rows.length - 1][1] = meta.regularMarketPrice; else rows.push([mk, meta.regularMarketPrice]);
     let prev = typeof meta.chartPreviousClose === "number" ? meta.chartPreviousClose : rows[0][1];

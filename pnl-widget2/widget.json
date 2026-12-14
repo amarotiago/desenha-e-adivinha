@@ -1,1 +1,29 @@
-{"skill": "172c6925.c3d5c654", "harness": "1.1", "name": "P&L diário", "prompt": "Cria um widget para o iPhone onde possa controlar o profit e loss em cada dia. Posição: 334,4906 unidades de VWCE (Vanguard FTSE All-World, Xetra). Vai vendo a cotação no Yahoo de hora a hora e calcula o lucro ou perda do dia com as quantidades.", "look": {"level": 2, "style": "Month tiles", "idea": "Quanto ganhei ou perdi hoje com o VWCE", "hero": "o P&L do dia em euros, verde-água se lucro, coral se prejuízo", "archetype": "number", "palette": "indigo, mint, coral", "type": "rounded, hero 34 bold"}, "hosts": ["query1.finance.yahoo.com"], "location": false, "settings": [], "connector": null, "updates": [{"kind": "poll", "origin": "asked", "words": "de hora a hora", "minutes": 60}]}
+{
+ "skill": "172c6925.bdae1f4a",
+ "harness": "1.1",
+ "name": "P&L diário",
+ "prompt": "Cria um widget para o iPhone onde possa controlar o profit e loss em cada dia. Posição: 334,4906 unidades de VWCE (Vanguard FTSE All-World, Xetra). Vai vendo a cotação no Yahoo de hora a hora e calcula o lucro ou perda do dia com as quantidades.",
+ "look": {
+  "level": 2,
+  "style": "Month tiles",
+  "idea": "Quanto ganhei ou perdi hoje com o VWCE",
+  "hero": "o P&L do dia em euros, verde-água se lucro, coral se prejuízo",
+  "archetype": "number",
+  "palette": "indigo, mint, coral",
+  "type": "rounded, hero 34 bold"
+ },
+ "hosts": [
+  "query1.finance.yahoo.com"
+ ],
+ "location": false,
+ "settings": [],
+ "connector": null,
+ "updates": [
+  {
+   "kind": "poll",
+   "origin": "asked",
+   "words": "de hora a hora",
+   "minutes": 60
+  }
+ ]
+}
